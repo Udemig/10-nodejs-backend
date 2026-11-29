@@ -1,1 +1,1 @@
-Node.js, JavaScript kodlarını tarayıcıdan bağımsız olarak sunucu tarafında çalıştıran açık kaynaklı bir JavaScript çalışma zamanı (runtime) ortamıdır. Web geliştiricilerinin sadece tarayıcıda çalışan JavaScript ile tam kapsamlı sunucu ve ağ uygulamaları geliştirmesine olanak tanır
+NODE.JS, JAVASCRIPT KODLARINI TARAYICIDAN BAĞIMSIZ OLARAK SUNUCU TARAFINDA ÇALIŞTIRAN AÇIK KAYNAKLI BIR JAVASCRIPT ÇALIŞMA ZAMANI (RUNTIME) ORTAMIDIR. WEB GELIŞTIRICILERININ SADECE TARAYICIDA ÇALIŞAN JAVASCRIPT ILE TAM KAPSAMLI SUNUCU VE AĞ UYGULAMALARI GELIŞTIRMESINE OLANAK TANIR
