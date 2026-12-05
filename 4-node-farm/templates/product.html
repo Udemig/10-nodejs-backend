@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{%PRODUCTNAME%} · Node Farm</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --green-900: #0f3d2e;
+        --green-700: #166a4a;
+        --green-600: #1f8a5f;
+        --green-500: #2ea56f;
+        --green-100: #e3f5ea;
+        --green-50: #f2faf5;
+        --cream: #fbfaf6;
+        --ink: #1b2420;
+        --muted: #66736c;
+        --border: #e6ebe7;
+        --radius: 22px;
+        --shadow-sm: 0 1px 2px rgba(16, 40, 30, 0.06);
+        --shadow-lg: 0 30px 60px -24px rgba(16, 40, 30, 0.3);
+      }
+
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background: var(--cream);
+        color: var(--ink);
+        line-height: 1.6;
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ---------- Header ---------- */
+      .header {
+        background: rgba(251, 250, 246, 0.85);
+        backdrop-filter: saturate(180%) blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .header__inner {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 16px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        font-size: 20px;
+        letter-spacing: -0.02em;
+        text-decoration: none;
+        color: var(--green-900);
+      }
+
+      .logo__mark {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--green-500), var(--green-700));
+        font-size: 20px;
+      }
+
+      .product__back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 16px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 0.2s, border-color 0.2s, gap 0.2s;
+      }
+
+      .product__back:hover {
+        background: var(--green-50);
+        border-color: var(--green-100);
+        gap: 12px;
+      }
+
+      /* ---------- Product ---------- */
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 48px 24px 80px;
+      }
+
+      .product {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: var(--shadow-lg);
+      }
+
+      .product__visual {
+        position: relative;
+        display: grid;
+        place-items: center;
+        min-height: 440px;
+        background: radial-gradient(circle at 50% 45%, #fff 0%, var(--green-50) 45%, var(--green-100) 100%);
+        overflow: hidden;
+      }
+
+      .product__emoji {
+        font-size: 180px;
+        line-height: 1;
+        filter: drop-shadow(0 24px 24px rgba(16, 40, 30, 0.22));
+        animation: float 5s ease-in-out infinite;
+      }
+
+      .product__emoji-bg {
+        position: absolute;
+        font-size: 70px;
+        opacity: 0.14;
+        line-height: 1;
+      }
+
+      .product__emoji-bg--1 { top: 8%; left: 10%; transform: rotate(-18deg); }
+      .product__emoji-bg--2 { top: 12%; right: 12%; transform: rotate(14deg); }
+      .product__emoji-bg--3 { bottom: 10%; left: 14%; transform: rotate(10deg); }
+      .product__emoji-bg--4 { bottom: 8%; right: 10%; transform: rotate(-12deg); }
+
+      @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-12px); }
+      }
+
+      .product__organic {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: var(--green-600);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .product__info {
+        display: flex;
+        flex-direction: column;
+        padding: 44px 44px 40px;
+      }
+
+      .product__eyebrow {
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--green-600);
+      }
+
+      .product__name {
+        margin-top: 8px;
+        font-size: clamp(28px, 3.4vw, 40px);
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+        color: var(--green-900);
+      }
+
+      .product__price {
+        margin-top: 14px;
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+
+      .product__price span {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .product__description {
+        margin-top: 18px;
+        font-size: 16px;
+        color: var(--muted);
+      }
+
+      .product__details {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 28px;
+      }
+
+      .detail {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--cream);
+      }
+
+      .detail__icon {
+        display: grid;
+        place-items: center;
+        flex: 0 0 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: #fff;
+        font-size: 20px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .detail__label {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .detail__value {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.35;
+      }
+
+      .product__link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 32px;
+        padding: 16px 24px;
+        border-radius: 14px;
+        background: var(--green-600);
+        color: #fff;
+        font-size: 16px;
+        font-weight: 700;
+        text-decoration: none;
+        box-shadow: 0 12px 24px -12px rgba(31, 138, 95, 0.7);
+        transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+      }
+
+      .product__link:hover {
+        background: var(--green-700);
+        transform: translateY(-2px);
+        box-shadow: 0 18px 30px -14px rgba(31, 138, 95, 0.8);
+      }
+
+      .product__note {
+        margin-top: 14px;
+        text-align: center;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .not-organic {
+        display: none;
+      }
+
+      .footer {
+        border-top: 1px solid var(--border);
+        padding: 28px 24px;
+        text-align: center;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      @media (max-width: 860px) {
+        .product {
+          grid-template-columns: 1fr;
+        }
+
+        .product__visual {
+          min-height: 300px;
+        }
+
+        .product__emoji {
+          font-size: 130px;
+        }
+
+        .product__info {
+          padding: 32px 24px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .product__details {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="header">
+      <div class="header__inner">
+        <a href="/urunler" class="logo">
+          <span class="logo__mark">🌽</span>
+          Node Farm
+        </a>
+        <a href="/urunler" class="product__back"><span>←</span> Tüm Ürünler</a>
+      </div>
+    </header>
+
+    <main class="container">
+      <article class="product">
+        <div class="product__visual">
+          <span class="product__organic {%NOT_ORGANIC%}">🌿 Organik</span>
+          <span class="product__emoji-bg product__emoji-bg--1">{%IMAGE%}</span>
+          <span class="product__emoji-bg product__emoji-bg--2">{%IMAGE%}</span>
+          <span class="product__emoji-bg product__emoji-bg--3">{%IMAGE%}</span>
+          <span class="product__emoji-bg product__emoji-bg--4">{%IMAGE%}</span>
+          <span class="product__emoji">{%IMAGE%}</span>
+        </div>
+
+        <div class="product__info">
+          <span class="product__eyebrow">Node Farm Seçkisi</span>
+          <h1 class="product__name">{%PRODUCTNAME%}</h1>
+          <p class="product__price">{%PRICE%} <span>TL</span></p>
+          <p class="product__description">{%DESCRIPTION%}</p>
+
+          <div class="product__details">
+            <div class="detail">
+              <span class="detail__icon">🌍</span>
+              <div>
+                <span class="detail__label">Menşei</span>
+                <span class="detail__value">{%FROM%}</span>
+              </div>
+            </div>
+            <div class="detail">
+              <span class="detail__icon">🥡</span>
+              <div>
+                <span class="detail__label">Miktar</span>
+                <span class="detail__value">{%QUANTITY%}</span>
+              </div>
+            </div>
+            <div class="detail">
+              <span class="detail__icon">❤️</span>
+              <div>
+                <span class="detail__label">Besin Değerleri</span>
+                <span class="detail__value">{%NUTRIENTS%}</span>
+              </div>
+            </div>
+            <div class="detail">
+              <span class="detail__icon">💳</span>
+              <div>
+                <span class="detail__label">Fiyat</span>
+                <span class="detail__value">{%PRICE%} TL</span>
+              </div>
+            </div>
+          </div>
+
+          <a href="#" class="product__link">
+            <span>🛒</span>
+            <span>Sepete Ekle · {%PRICE%} TL</span>
+          </a>
+          <p class="product__note">🚚 Aynı gün kargo · Ücretsiz iade</p>
+        </div>
+      </article>
+    </main>
+
+    <footer class="footer">© Node Farm — Doğadan gelen lezzet 🥑</footer>
+  </body>
+</html>

@@ -1,0 +1,79 @@
+[
+  {
+    "id": 0,
+    "productName": "Keçi Peyniri",
+    "image": "🧀",
+    "from": "Portekiz",
+    "nutrients": "A Vitamini, Kalsiyum",
+    "quantity": "250 gr",
+    "price": "10.00",
+    "organic": false,
+    "description": "Geleneksel yöntemlerle üretilmiş, yumuşak dokulu ve hafif ekşi tadıyla kahvaltılık keçi peyniri."
+  },
+  {
+    "id": 1,
+    "productName": "Taze Havuç",
+    "image": "🥕",
+    "from": "Fransa",
+    "nutrients": "A Vitamini, K Vitamini",
+    "quantity": "20 adet",
+    "price": "20.00",
+    "organic": true,
+    "description": "Tatlı ve çıtır çıtır, taze hasat edilmiş organik havuçlar."
+  },
+  {
+    "id": 2,
+    "productName": "Organik Domates",
+    "image": "🍅",
+    "from": "İtalya",
+    "nutrients": "C Vitamini, Likopen",
+    "quantity": "1 kg",
+    "price": "15.00",
+    "organic": true,
+    "description": "Taze, dalından koparılmış organik domatesler."
+  },
+  {
+    "id": 3,
+    "productName": "Badem Sütü",
+    "image": "🥛",
+    "from": "İspanya",
+    "nutrients": "E Vitamini, Kalsiyum",
+    "quantity": "1 litre",
+    "price": "25.00",
+    "organic": false,
+    "description": "Laktozsuz, bitkisel badem sütü."
+  },
+  {
+    "id": 4,
+    "productName": "Doğal Bal",
+    "image": "🍯",
+    "from": "Türkiye",
+    "nutrients": "Antioksidanlar, Mineraller",
+    "quantity": "500 gr",
+    "price": "35.00",
+    "organic": true,
+    "description": "Yüksek rakımlarda üretilmiş, katkısız doğal bal."
+  },
+  {
+    "id": 5,
+    "productName": "Avokado",
+    "image": "🥑",
+    "from": "Meksika",
+    "nutrients": "E Vitamini, Potasyum",
+    "quantity": "3 adet",
+    "price": "18.00",
+    "organic": false,
+    "description": "Kremsi yapısıyla kahvaltılar için ideal avokadolar."
+  },
+  {
+    "id": 6,
+    "productName": "Organik Ispanak",
+    "image": "🥬",
+    "from": "Hollanda",
+    "nutrients": "Demir, A Vitamini",
+    "quantity": "500 gr",
+    "price": "12.50",
+    "organic": true,
+    "description": "Vitamin deposu, taze organik ıspanak yaprakları."
+  }
+]

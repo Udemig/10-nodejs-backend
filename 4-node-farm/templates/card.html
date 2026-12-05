@@ -1,0 +1,27 @@
+<article class="card">
+  <div class="card__media">
+    <span class="card__emoji">{%IMAGE%}</span>
+    <span class="card__badge {%NOT_ORGANIC%}">🌿 Organik</span>
+  </div>
+
+  <div class="card__body">
+    <h2 class="card__title">{%PRODUCTNAME%}</h2>
+
+    <ul class="card__meta">
+      <li class="card__meta-item">
+        <span class="card__meta-label">Miktar</span>
+        <span class="card__meta-value">{%QUANTITY%}</span>
+      </li>
+    </ul>
+
+    <div class="card__footer">
+      <p class="card__price">{%PRICE%} <span>TL</span></p>
+      <a href="/urun?id={%ID%}" class="card__link">
+        Detay Gör
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</article>
