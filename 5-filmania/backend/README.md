@@ -6,5 +6,6 @@
 # Endpointler
 
 - GET /movies : Film verileri JSON formatında gönderilecek
+- GET /movies/id : ID parametresiyle bildirilen filmi getir
 - POST /movies : Yeni bir film verisi oluşturup kaydet
 - DELETE /movies/id : ID parametresiyle bildirilen film kaldırılacak

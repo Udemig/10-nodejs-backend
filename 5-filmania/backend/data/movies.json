@@ -299,16 +299,29 @@
     "id": "e5467b3f-1285-45b7-95c1-f061f48d81b9"
   },
   {
-    "title": "Coherence",
-    "description": "Bir akşam yemeği sırasında dünyaya yaklaşan bir kuyruklu yıldız, sekiz arkadaşın gerçeklik algısını altüst eder. Gece ilerledikçe paralel olasılıklar, güven duygusunu ve ilişkileri tehlikeli şekilde sarsar.",
-    "director": "James Ward Byrkit",
-    "cast": ["Emily Baldoni", "Maury Sterling", "Nicholas Brendon"],
-    "genre": ["Bilim Kurgu", "Gerilim", "Gizem"],
-    "image": "https://m.media-amazon.com/images/M/MV5BNzQ3ODUzNDY2M15BMl5BanBnXkFtZTgwNzg0ODY2MTE@._V1_FMjpg_UX1000_.jpg",
+    "title": "The Odyssey",
+    "year": "2026",
+    "genre": ["Aksiyon", "Macera", "Fantastik"],
+    "rating": "8.3",
+    "description": "Truva Savaşı'nın ardından Odysseus, eşi Penelope ve oğlu Telemakhos'a kavuşmak için tanrılarla ve efsanevi yaratıklarla dolu tehlikeli bir yolculuğa çıkar.",
+    "director": "Christopher Nolan",
+    "cast": ["Matt Damon", "Tom Holland", "Anne Hathaway"],
+    "duration": "2s 52dk",
     "language": "İngilizce",
-    "duration": "1s 29dk",
-    "rating": "7",
-    "year": "2013",
-    "id": "315bc415-b7fd-4de7-bc3d-9054560536c1"
+    "image": "https://dx35vtwkllhj9.cloudfront.net/universalstudios/the-odyssey/images/regions/ca/onesheet.jpg",
+    "id": "2ccb866b-3392-4065-bcaf-274ef78e54bc"
+  },
+  {
+    "title": "Dunkirk",
+    "year": "2017",
+    "genre": ["Aksiyon", "Dram", "Tarih"],
+    "rating": "7.8",
+    "description": "1940'ta Alman ordusunun kuşattığı Dunkirk'te binlerce Müttefik askeri tahliye edilmeyi bekler. Askerî gemiler ve sivil tekneler kıyıya ulaşmaya çalışırken savaş pilotları tahliyeyi havadan korur.",
+    "director": "Christopher Nolan",
+    "cast": ["Fionn Whitehead", "Barry Keoghan", "Mark Rylance"],
+    "duration": "1s 46dk",
+    "language": "İngilizce",
+    "image": "https://www.impawards.com/2017/posters/dunkirk_ver9_xxlg.jpg",
+    "id": "2604eb56-dfb5-4612-b70d-8751370db3b5"
   }
 ]

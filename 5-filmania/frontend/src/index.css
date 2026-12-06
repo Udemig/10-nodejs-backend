@@ -1,0 +1,143 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Inter:wght@400;500;600;700&display=swap");
+
+@import "tailwindcss";
+
+/* tailwind temasına kendi değerlerimizi ekliyoruz */
+@theme {
+  --font-sans: "Inter", sans-serif;
+  --font-display: "Bricolage Grotesque", sans-serif;
+  --animate-fade-in: fade-in 0.6s ease-out both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+body {
+  @apply bg-zinc-950 text-zinc-100 antialiased;
+}
+
+::selection {
+  @apply bg-fuchsia-500 text-white;
+}
+
+/* uzun ve tekrar eden stiller */
+/* components katmanına yazıyoruz ki gerektiğinde tailwind class'larıyla ezilebilsinler */
+@layer components {
+  /* ---------- Yazılar ---------- */
+  .text-gradient {
+    @apply bg-linear-to-r from-violet-400 via-fuchsia-400 to-amber-300 bg-clip-text text-transparent;
+  }
+
+  .eyebrow {
+    @apply text-sm font-semibold uppercase tracking-widest text-fuchsia-400;
+  }
+
+  .label {
+    @apply text-xs font-semibold uppercase tracking-widest text-zinc-500;
+  }
+
+  .section-title {
+    @apply font-display text-3xl font-bold md:text-4xl;
+  }
+
+  .page-title {
+    @apply font-display text-5xl font-extrabold leading-[0.95] tracking-tight md:text-7xl;
+  }
+
+  /* ---------- Butonlar ---------- */
+  .btn-primary {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-linear-to-r from-violet-600 to-fuchsia-600 px-6 py-3 font-semibold text-white shadow-lg shadow-violet-600/30 transition hover:scale-[1.03] hover:shadow-fuchsia-600/40 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-secondary {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-3 font-semibold backdrop-blur transition hover:bg-white/10;
+  }
+
+  .btn-danger {
+    @apply inline-flex cursor-pointer items-center gap-2 rounded-full border border-red-500/30 bg-red-500/10 px-6 py-3 font-semibold text-red-400 transition hover:bg-red-500 hover:text-white disabled:opacity-60;
+  }
+
+  /* ---------- Etiketler ---------- */
+  .chip {
+    @apply rounded-full border border-fuchsia-500/30 bg-fuchsia-500/10 px-3 py-1 text-xs font-medium text-fuchsia-300;
+  }
+
+  .pill {
+    @apply flex items-center gap-2 rounded-full bg-white/5 px-4 py-2 text-sm font-medium ring-1 ring-white/10;
+  }
+
+  .badge-gold {
+    @apply inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-4 py-1.5 text-sm font-medium text-amber-300;
+  }
+
+  .avatar {
+    @apply grid size-6 place-items-center rounded-full bg-linear-to-br from-violet-600 to-fuchsia-600 text-xs font-bold;
+  }
+
+  /* ---------- Form ---------- */
+  .input {
+    @apply w-full rounded-xl border border-white/10 bg-zinc-950/60 px-4 py-3 text-sm outline-none transition placeholder:text-zinc-500 focus:border-fuchsia-500 focus:ring-4 focus:ring-fuchsia-500/15;
+  }
+
+  .box {
+    @apply rounded-3xl border border-white/10 bg-zinc-900/60 p-6 backdrop-blur md:p-8;
+  }
+
+  /* ---------- Header ---------- */
+  .header-bar {
+    @apply mx-auto flex max-w-6xl items-center justify-between rounded-full border border-white/10 bg-zinc-950/60 py-2 pl-3 pr-2 shadow-2xl shadow-black/40 backdrop-blur-xl;
+  }
+
+  /* ---------- Afiş efektleri ---------- */
+  /* afişi bulanıklaştırıp arkaplan olarak kullanmak için */
+  .backdrop {
+    @apply absolute inset-0 size-full scale-110 object-cover opacity-30 blur-3xl;
+  }
+
+  /* afişin arkasındaki renkli parlama */
+  .poster-glow {
+    @apply absolute -inset-6 rounded-[2rem] bg-linear-to-tr from-violet-600 via-fuchsia-600 to-amber-400 opacity-40 blur-3xl transition duration-500;
+  }
+
+  /* anasayfadaki büyük, eğik afiş */
+  .hero-poster {
+    @apply relative w-72 rotate-3 rounded-2xl shadow-2xl ring-1 ring-white/20 transition duration-500 group-hover:rotate-0 group-hover:scale-105;
+  }
+
+  /* ---------- Film kartı ---------- */
+  .card {
+    @apply relative block aspect-2/3 animate-fade-in overflow-hidden rounded-2xl bg-zinc-900 ring-1 ring-white/10 transition duration-300 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-fuchsia-600/20 hover:ring-fuchsia-500/60;
+  }
+
+  .rating-badge {
+    @apply absolute left-3 top-3 flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-xs font-bold backdrop-blur;
+  }
+
+  /* kartın üzerine gelince açılan açıklama */
+  .card-description {
+    @apply line-clamp-3 max-h-0 overflow-hidden text-sm text-zinc-300 opacity-0 transition-all duration-500 group-hover:mt-3 group-hover:max-h-24 group-hover:opacity-100;
+  }
+
+  /* ---------- Top 10 ---------- */
+  /* sadece kenar çizgisi görünen büyük sıra numarası */
+  .top-number {
+    @apply font-display text-[9rem] font-extrabold leading-[0.8] text-zinc-950 transition;
+    -webkit-text-stroke: 3px #52525b;
+  }
+
+  .top-poster {
+    @apply relative -ml-3 aspect-2/3 w-32 rounded-xl object-cover ring-1 ring-white/10 transition duration-300 group-hover:-translate-y-2 md:w-36;
+  }
+
+  .group:hover .top-number {
+    -webkit-text-stroke-color: #d946ef;
+  }
+}
