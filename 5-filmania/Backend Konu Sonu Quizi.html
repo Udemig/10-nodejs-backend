@@ -1,0 +1,632 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Node.js Backend Konu Sonu Quizi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  /* Layout: tek sütun, bir seferde tek soru kartı; üstte bölüm filtresi ve ilerleme, sonda bölüm bazlı sonuç. Renkler ve yazı tipleri eğitim destesiyle aynı. */
+  :root {
+    --bg: #F5F3EE;
+    --surface: #FCFBF8;
+    --ink: #14161B;
+    --soft: #4A505C;
+    --muted: #6B6F78;
+    --line: #E2DED5;
+    --accent: #2457D6;
+    --accent-weak: #DCE6FF;
+    --accent2: #B4561A;
+    --good: #1F7A4D;
+    --good-weak: #DDF1E6;
+    --bad: #B42318;
+    --bad-weak: #FBE4E1;
+    --code-bg: #1A1D24;
+    --code-fg: #E6E3DC;
+    --display: "Space Grotesk", "Segoe UI", Arial, sans-serif;
+    --mono: "JetBrains Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0F1115; --surface: #171A21; --ink: #F2F0EA; --soft: #B4BAC6; --muted: #8C93A0;
+      --line: #2A2F3A; --accent: #8FB0FF; --accent-weak: #1C2A4D; --accent2: #F0A868;
+      --good: #5BC891; --good-weak: #12301F; --bad: #F08A7E; --bad-weak: #3A1A17;
+      --code-bg: #0B0D11; --code-fg: #E6E3DC; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0F1115; --surface: #171A21; --ink: #F2F0EA; --soft: #B4BAC6; --muted: #8C93A0;
+    --line: #2A2F3A; --accent: #8FB0FF; --accent-weak: #1C2A4D; --accent2: #F0A868;
+    --good: #5BC891; --good-weak: #12301F; --bad: #F08A7E; --bad-weak: #3A1A17;
+    --code-bg: #0B0D11; --code-fg: #E6E3DC; color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--display);
+    font-size: 16px;
+    line-height: 1.5;
+    padding-block: 32px 64px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+
+  header { display: flex; flex-direction: column; gap: 8px; }
+  .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.05; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+  .lead { color: var(--soft); margin: 0; max-width: 60ch; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font: inherit; font-size: 14px; font-weight: 500; color: var(--soft);
+    background: transparent; border: 1px solid var(--line); border-radius: 999px;
+    padding: 6px 14px; cursor: pointer;
+  }
+  .chip span { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-left: 4px; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .chip[aria-pressed="true"] span { color: var(--bg); opacity: 0.7; }
+
+  .progress { display: flex; flex-direction: column; gap: 8px; }
+  .progress-row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .bar { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--accent); width: 0; transition: width 0.25s ease; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: clamp(20px, 4vw, 32px); display: flex; flex-direction: column; gap: 20px; }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; }
+  .meta .sec { font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent2); }
+  .meta .ref { font-family: var(--mono); color: var(--muted); }
+  .question { font-size: clamp(20px, 3.4vw, 24px); font-weight: 600; line-height: 1.3; margin: 0; text-wrap: balance; }
+  .question code, .opt code, .explain code, .review code { font-family: var(--mono); font-size: 0.88em; background: var(--accent-weak); color: var(--ink); padding: 1px 5px; border-radius: 4px; }
+  pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border-radius: 12px; padding: 18px 20px; overflow-x: auto; font-family: var(--mono); font-size: 14px; line-height: 1.6; }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    font: inherit; text-align: left; color: var(--ink);
+    display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; cursor: pointer; transition: border-color 0.15s, background 0.15s;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--accent); }
+  .opt:disabled { cursor: default; }
+  .opt .key { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; height: 28px; display: grid; place-items: center; }
+  .opt .txt { min-width: 0; padding-top: 2px; }
+  .opt.correct { background: var(--good-weak); border-color: var(--good); }
+  .opt.correct .key { background: var(--good); color: var(--surface); border-color: var(--good); }
+  .opt.wrong { background: var(--bad-weak); border-color: var(--bad); }
+  .opt.wrong .key { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+  .opt.dim { opacity: 0.6; }
+
+  .explain { border-left: 3px solid var(--good); padding: 4px 0 4px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .explain.is-wrong { border-left-color: var(--bad); }
+  .explain strong { font-size: 15px; }
+  .explain.is-right strong { color: var(--good); }
+  .explain.is-wrong strong { color: var(--bad); }
+  .explain p { margin: 0; color: var(--soft); }
+
+  .nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    font: inherit; font-weight: 600; font-size: 15px; cursor: pointer;
+    border-radius: 10px; padding: 10px 18px; border: 1px solid var(--line);
+    background: transparent; color: var(--ink);
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .hint { font-size: 13px; color: var(--muted); }
+  .hint kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Sonuç */
+  .score { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .score b { font-size: clamp(48px, 10vw, 72px); line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .score span { font-size: 18px; color: var(--soft); }
+  .sections { display: flex; flex-direction: column; gap: 12px; }
+  .srow { display: grid; grid-template-columns: minmax(0, 180px) 1fr 56px; gap: 12px; align-items: center; font-size: 14px; }
+  .srow .name { color: var(--soft); min-width: 0; }
+  .srow .val { font-family: var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+  .srow .bar > i { background: var(--good); }
+  .srow.low .bar > i { background: var(--accent2); }
+  h2 { font-size: 20px; margin: 0; }
+  .review { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
+  .review li { border-top: 1px solid var(--line); padding-top: 14px; display: flex; flex-direction: column; gap: 4px; }
+  .review .q { font-weight: 600; }
+  .review .a { color: var(--good); }
+  .review .e { color: var(--soft); font-size: 14px; }
+  .review .r { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .done-msg { color: var(--soft); margin: 0; }
+
+  @media (max-width: 480px) {
+    .srow { grid-template-columns: 1fr 48px; }
+    .srow .bar { grid-column: 1 / -1; grid-row: 2; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Backend · Modül 10</p>
+    <h1>Node.js Backend Konu Sonu Quizi</h1>
+    <p class="lead">Ders 1 ve 2 sunumlarındaki konular ile node-farm ve Filmania projeleri üzerine 20 soru. Her cevabın ardından açıklamayı ve konunun geçtiği yeri görürsün.</p>
+  </header>
+
+  <div class="chips" id="chips" role="group" aria-label="Bölüm seç"></div>
+
+  <div class="progress" id="progress">
+    <div class="progress-row"><span id="pos"></span><span id="tally"></span></div>
+    <div class="bar"><i id="bar"></i></div>
+  </div>
+
+  <main id="view" aria-live="polite"></main>
+</div>
+
+<script>
+  const SECTIONS = {
+    "ortam": "Ortam ve Araçlar",
+    "api": "Backend ve API",
+    "modul": "Node.js Modülleri",
+    "sunucu": "HTTP Sunucusu",
+    "film": "Film API’si"
+  };
+
+  // a: doğru seçeneğin indeksi. Seçenekler sabit sırada; doğru harfler A-D arasında dengelendi.
+  const QUESTIONS = [
+    {
+      "s": "ortam",
+      "ref": "Ders 1 · slayt 7",
+      "q": "Node.js’i kurdun ama terminalde <code>node -v</code> yazınca “node tanınmıyor” hatası geldi. İlk denenecek çözüm hangisi?",
+      "o": [
+        "VS Code’u kaldırıp yeniden kurmak",
+        "Atlas’ta yeni bir cluster oluşturmak",
+        "Terminali kapatıp yeniden açmak",
+        "Postman’i en son sürüme güncellemek"
+      ],
+      "e": "Eski terminal kurulumdan önce açıldıysa PATH bilgisini güncellenmiş görmez. Çoğu zaman terminali kapatıp açmak yeter; olmazsa yükleyici yeniden çalıştırılır.",
+      "a": 2
+    },
+    {
+      "s": "ortam",
+      "ref": "Ders 1 · slayt 14",
+      "q": "Atlas’tan kopyaladığın bağlantı dizesinde <code>&lt;db_password&gt;</code> yazısı için ne yapılmalı?",
+      "o": [
+        "Olduğu gibi bırakılır; Atlas bağlanırken şifreyi kendisi doldurur",
+        "Yerine Atlas hesabının e-posta adresi yazılır, şifre ayrıca sorulmaz",
+        "Yerine cluster’ın adı yazılır; şifre Atlas panelinde kalır",
+        "Yer tutucu, işaretleriyle silinip gerçek şifre yazılır"
+      ],
+      "e": "<code>&lt;db_password&gt;</code> yalnızca bir yer tutucudur. Database Access’te oluşturduğun kullanıcının şifresi yazılmalı, <code>&lt; &gt;</code> işaretleri de silinmelidir. Aksi halde “bad auth: authentication failed” hatası gelir.",
+      "a": 3
+    },
+    {
+      "s": "api",
+      "ref": "Ders 2 · slayt 4",
+      "q": "Aşağıdakilerden hangisi backend’in görevi <strong>değildir</strong>?",
+      "o": [
+        "Gelen verinin doğruluğunu kontrol etmek",
+        "Kimin neyi görebileceğine karar vermek",
+        "Tarayıcıda buton animasyonu çizmek",
+        "Veriyi veritabanında saklamak"
+      ],
+      "e": "Ekranı çizmek ve tıklamaları karşılamak frontend’in işidir. Backend veriyi saklar, kuralları uygular, erişimi korur ve veriyi API üzerinden sunar.",
+      "a": 2
+    },
+    {
+      "s": "api",
+      "ref": "Ders 2 · slayt 8",
+      "q": "Var olan bir ürünü güncellemek için REST’e uygun istek hangisidir?",
+      "o": [
+        "<code>POST /updateProduct</code>",
+        "<code>PUT /products/5</code>",
+        "<code>GET /products/5/update</code>",
+        "<code>DELETE /products/5</code>"
+      ],
+      "e": "Güncelleme için PUT (ya da PATCH) kullanılır. Adres “hangi kaynak” olduğunu (<code>/products/5</code>), metot ise “ne yapılacağını” söyler.",
+      "a": 1
+    },
+    {
+      "s": "api",
+      "ref": "Ders 2 · slayt 9",
+      "q": "<code>/products/phone?category=apple&amp;page=2</code> adresindeki <code>?category=apple&amp;page=2</code> kısmına ne denir, ne için kullanılır?",
+      "o": [
+        "Pathname; hangi endpoint’e gidildiğini belirtmek için",
+        "Query string; filtreleme, arama ve sayfalama için",
+        "Hash; sayfanın belirli bir bölümüne gitmek için",
+        "Port; sunucunun hangi kapıdan çalıştığını belirtmek için"
+      ],
+      "e": "<code>?</code> işaretinden sonra gelen anahtar=değer çiftleri query string’dir. Endpoint’i değiştirmeden filtre, arama ya da sayfa numarası göndermeye yarar.",
+      "a": 1
+    },
+    {
+      "s": "api",
+      "ref": "Ders 2 · slayt 11",
+      "q": "JSON hakkında hangisi doğrudur?",
+      "o": [
+        "Yalnızca JavaScript’in kendi veri tipidir; diğer diller okuyamaz",
+        "İkili (binary) bir dosya biçimidir; metin editörüyle açılamaz",
+        "Bir metindir; farklı dillerdeki istemci ve sunucu anlaşabilir",
+        "Sadece sunucudan istemciye giden cevaplarda kullanılabilir"
+      ],
+      "e": "JSON, anahtar ve değer çiftlerinden oluşan bir metindir. Her dil okuyabildiği için istemci ve sunucu farklı dillerle yazılsa da anlaşır. <code>JSON.stringify</code> nesneyi metne, <code>JSON.parse</code> metni nesneye çevirir.",
+      "a": 2
+    },
+    {
+      "s": "modul",
+      "ref": "Ders 2 · slayt 17",
+      "q": "Bu kod çalışınca terminalde harfler hangi sırayla görünür?",
+      "code": "const fs = require(\"fs\");\n\nconsole.log(\"A\");\nfs.readFile(\"notlar.txt\", \"utf-8\", (err, data) => {\n  console.log(\"B\");\n});\nconsole.log(\"C\");",
+      "o": [
+        "A, C, B",
+        "A, B, C",
+        "B, A, C",
+        "C, A, B"
+      ],
+      "e": "<code>readFile</code> asenkrondur: işi başlatır ve hemen alt satıra geçer. Dosya okununca callback çalışır; bu yüzden B en sona kalır. <code>readFileSync</code> olsaydı sıra A, B, C olurdu.",
+      "a": 0
+    },
+    {
+      "s": "modul",
+      "ref": "Ders 2 · slayt 16",
+      "q": "5 GB’lık bir dosyayı sunucuda <code>readFileSync</code> ile okumak neden sorun olur?",
+      "o": [
+        "Okuma bitene kadar sunucuya bağlanan herkes bekler",
+        "Node.js bir dosyayı en fazla 1 GB okuyabildiği için hata verir",
+        "Senkron okuma yalnızca terminalde çalışır, sunucuda çalışmaz",
+        "Dosya okunduktan sonra Node.js kendini otomatik kapatır"
+      ],
+      "e": "Senkron metot işlem bitene kadar tüm Node.js’i bekletir. Sunucu o sırada başka isteklere de cevap veremez. Bu yüzden büyük işlerde asenkron metotlar tercih edilir.",
+      "a": 0
+    },
+    {
+      "s": "modul",
+      "ref": "Ders 2 · slayt 19",
+      "q": "Bu fonksiyonda <code>await</code> satırına gelince ne olur?",
+      "code": "const fs = require(\"fs\").promises;\n\nasync function metniBuyut() {\n  const metin = await fs.readFile(\"makale.txt\", \"utf-8\");\n  console.log(metin.toUpperCase());\n}",
+      "o": [
+        "Tüm Node.js durur; okuma bitene kadar hiçbir kod çalışmaz",
+        "<code>await</code> yok sayılır, <code>readFile</code> yine callback bekler",
+        "Yalnız bu fonksiyon bekler, Node.js devam eder",
+        "Fonksiyon arka planda biter ve sonuç hiç alınamaz"
+      ],
+      "e": "<code>await</code> sonucu gelene kadar yalnızca kendi fonksiyonunu bekletir. Node’un geri kalanı çalışmaya devam eder; <code>readFileSync</code>’ten farkı budur.",
+      "a": 2
+    },
+    {
+      "s": "modul",
+      "ref": "Ders 2 · slayt 21",
+      "q": "Dosyayı <code>./assets/notlar.txt</code> gibi göreceli yolla okumak neden sorun çıkarabilir?",
+      "o": [
+        "<code>./</code> yalnızca Windows’ta çalışır, Mac ve Linux’ta yol bulunamaz",
+        "Göreceli yollar Node.js’te güvenlik nedeniyle yasaktır",
+        "<code>./</code> terminalin açıldığı klasöre göre çözülür",
+        "<code>./</code> her zaman proje kökünü gösterir, alt klasörleri bulamaz"
+      ],
+      "e": "Terminali başka bir klasörde açıp dosyayı çalıştırırsan <code>./assets</code> yanlış yeri gösterir. Çözüm: <code>path.join(__dirname, &quot;assets&quot;, &quot;notlar.txt&quot;)</code>. <code>__dirname</code> kodun bulunduğu klasörün tam yoludur.",
+      "a": 2
+    },
+    {
+      "s": "modul",
+      "ref": "Ders 2 · slayt 24",
+      "q": "Bu kod terminale ne yazdırır?",
+      "code": "const adres = new URL(\"http://localhost:3000/products/phone?category=apple&page=2\");\nconsole.log(typeof adres.searchParams.get(\"page\"));",
+      "o": [
+        "<code>number</code>",
+        "<code>object</code>",
+        "<code>undefined</code>",
+        "<code>string</code>"
+      ],
+      "e": "URL’den okunan query değerleri her zaman metindir; <code>&quot;2&quot;</code> bir sayı değil string’dir. Sayı gerekiyorsa <code>Number(...)</code> ile çevirmek gerekir.",
+      "a": 3
+    },
+    {
+      "s": "sunucu",
+      "ref": "Ders 2 · slayt 28",
+      "q": "<code>new URL(request.url)</code> tek başına hata fırlatır. Neden?",
+      "o": [
+        "request.url yalnızca yoldur; ikinci parametre olarak temel adres gerekir",
+        "URL sınıfı Node.js’te yalnızca https adreslerini kabul eder, http’yi reddeder",
+        "request.url bir Promise döner, bu yüzden önce await edilmelidir",
+        "URL sınıfı için önce <code>require(&quot;url&quot;)</code> yazmak zorunludur"
+      ],
+      "e": "<code>request.url</code> <code>/urun?id=5</code> gibi yalnızca yol ve query içerir. <code>new URL(request.url, &quot;http://localhost:3000&quot;)</code> yazarak temel adres veririz; ardından <code>pathname</code> ve <code>searchParams</code> kullanılabilir.",
+      "a": 0
+    },
+    {
+      "s": "sunucu",
+      "ref": "Proje · 3-sunucu/02-yonlendirme.js",
+      "q": "Böyle bir ürün olmayan <code>/urun?id=99</code> isteği bu kodla ne alır?",
+      "code": "const urun = urunler.find((u) => u.id === id);\n\nif (!urun) {\n  response.writeHead(404, { \"Content-Type\": \"text/plain; charset=utf-8\" });\n  return response.end(\"Ürün bulunamadı\");\n}",
+      "o": [
+        "200 durum kodu ve boş bir sayfa",
+        "500 durum kodu; sunucu çöker",
+        "Hiç cevap gelmez, istek zaman aşımına uğrar",
+        "404 durum kodu ve “Ürün bulunamadı” metni"
+      ],
+      "e": "<code>find</code> bulamayınca <code>undefined</code> döner, <code>!urun</code> doğru olur ve 404 cevabı gönderilir. Kontrol olmasaydı <code>urun.ad</code> gibi bir okuma sunucuyu çökertirdi.",
+      "a": 3
+    },
+    {
+      "s": "sunucu",
+      "ref": "Ders 2 · slayt 31",
+      "q": "<code>response.end({ id: 1, ad: &quot;Elma&quot; })</code> satırı hata verir. Nasıl düzeltilir?",
+      "o": [
+        "Nesne <code>Number</code> ile sayıya çevrilip gönderilir",
+        "Nesne <code>JSON.stringify</code> ile metne çevrilip gönderilir",
+        "Nesne köşeli parantez içine alınıp tek elemanlı dizi yapılır",
+        "Önce <code>response.writeHead(200)</code> çağrılır, sonra nesne gönderilir"
+      ],
+      "e": "<code>response.end</code> yalnızca metin (ya da Buffer) kabul eder. Nesneyi <code>JSON.stringify(nesne)</code> ile JSON metnine çevirip göndeririz; yanına <code>Content-Type: application/json</code> başlığı eklenir.",
+      "a": 1
+    },
+    {
+      "s": "sunucu",
+      "ref": "Proje · 4-node-farm/utils/replaceTemplate.js",
+      "q": "<code>replaceTemplate</code> içinde <code>replace</code> yerine <code>replaceAll</code> kullanılmasının sebebi nedir?",
+      "o": [
+        "replaceAll daha hızlı çalıştığı için; ikisinin sonucu aynıdır",
+        "replace yalnızca ilk eşleşmeyi değiştirir, yer tutucu birden çok geçer",
+        "replace büyük küçük harfe duyarsız aradığı için yanlış yerleri de değiştirir",
+        "replace yalnızca dizilerde çalıştığı için, metinlerde kullanılamaz"
+      ],
+      "e": "Örneğin product.html’de <code>{%IMAGE%}</code> 5 kez, <code>{%PRICE%}</code> 3 kez geçer. <code>replace</code> yalnızca ilkini değiştirirdi; geri kalanı sayfada <code>{%IMAGE%}</code> diye görünürdü.",
+      "a": 1
+    },
+    {
+      "s": "film",
+      "ref": "Proje · 5-filmania/backend/server.js",
+      "q": "Bu API’ye <code>PATCH /movies/5</code> isteği gelirse ne olur?",
+      "code": "const handlers = {\n  GET: handleGet,\n  POST: handlePost,\n  DELETE: handleDelete,\n  OPTIONS: handleOptions,\n};\n\nconst handler = handlers[req.method];\nif (!handler) return handleNotFound(req, res);",
+      "o": [
+        "PATCH, GET gibi davranır ve filmi getirir",
+        "Sunucu 500 döner, çünkü tanımsız bir fonksiyon çağrılır",
+        "Sunucu kapanır ve yeniden başlatılana kadar cevap vermez",
+        "<code>handlers.PATCH</code> tanımsız olduğu için 404 cevabı döner"
+      ],
+      "e": "<code>handlers[&quot;PATCH&quot;]</code> <code>undefined</code> olduğundan <code>if (!handler)</code> bloğu çalışır ve <code>handleNotFound</code> 404 döndürür. Desteklemediğimiz her metot aynı yolla elenir.",
+      "a": 3
+    },
+    {
+      "s": "film",
+      "ref": "Proje · 5-filmania/backend/methods/handle-get.js",
+      "q": "<code>/movies/abc123</code> adresinde id, neden <code>req.url.split(&quot;/&quot;)[2]</code> ile alınır?",
+      "o": [
+        "Dizi <code>[&quot;/&quot;, &quot;movies&quot;, &quot;abc123&quot;]</code> olur, ilk eleman “/” karakteridir",
+        "Dizi <code>[&quot;&quot;, &quot;movies&quot;, &quot;abc123&quot;]</code> olur, ilk eleman boştur",
+        "Dizi <code>[&quot;movies&quot;, &quot;abc123&quot;, &quot;&quot;]</code> olur, son eleman boş metindir",
+        "Dizi <code>[&quot;movies&quot;, &quot;abc123&quot;]</code> olur, [2] kullanmak aslında hatalıdır"
+      ],
+      "e": "Adres “/” ile başladığı için <code>split</code> ilk elemanı boş metin yapar. 0: boş, 1: <code>movies</code>, 2: id. <code>/movies</code> adresinde <code>[2]</code> <code>undefined</code> olur, handler bunu “bütün filmleri gönder” diye yorumlar.",
+      "a": 1
+    },
+    {
+      "s": "film",
+      "ref": "Proje · 5-filmania/backend/utils/body-parser.js",
+      "q": "<code>JSON.parse</code> neden <code>data</code> olayında değil <code>end</code> olayında çağrılıyor?",
+      "code": "req.on(\"data\", (chunk) => {\n  body += chunk;\n});\n\nreq.on(\"end\", () => {\n  resolve(JSON.parse(body));\n});",
+      "o": [
+        "Gövde parça parça gelir, hepsi birleşmeden JSON eksik kalır",
+        "<code>data</code> olayı yalnızca GET isteklerinde tetiklendiği için",
+        "<code>end</code> olayı JSON.parse’ı otomatik hızlandırdığı için",
+        "Her parça zaten tek başına geçerli JSON’dur, sıra önemli değildir"
+      ],
+      "e": "Node.js gövdeyi (body) tek seferde vermez; parçalar (chunk) geldikçe <code>data</code> tetiklenir. Hepsi <code>body</code> değişkeninde birleşip <code>end</code> geldiğinde JSON tamamdır ve güvenle <code>parse</code> edilebilir.",
+      "a": 0
+    },
+    {
+      "s": "film",
+      "ref": "Proje · 5-filmania/backend/utils/validate-data.js",
+      "q": "Client, <code>rating: 0</code> dahil bütün alanları dolu bir film gönderirse bu kod ne yapar?",
+      "code": "const missingFields = keys.filter((key) => !body[key]);\n\nif (missingFields.length > 0) {\n  res.writeHead(400);\n  // ...\n}",
+      "o": [
+        "<code>0</code> yanlış sayılır, rating eksik bulunur",
+        "Sayı olduğu için kabul eder, film 201 ile kaydedilir",
+        "rating’i otomatik olarak 1’e yükseltir ve kaydeder",
+        "<code>missingFields</code> boş kalır ama sunucu yine de 400 döner"
+      ],
+      "e": "<code>!0</code> <code>true</code> olduğundan <code>0</code> “eksik alan” sayılır ve cevapta <code>missingFields: [&quot;rating&quot;]</code> gelir. Gerçek projede <code>=== undefined</code> gibi daha net bir kontrol gerekir.",
+      "a": 0
+    },
+    {
+      "s": "film",
+      "ref": "Proje · 5-filmania/backend/server.js",
+      "q": "Client gövdesi geçersiz JSON olan (örn. <code>{title:</code>) bir POST gönderirse bu API ne yapar?",
+      "o": [
+        "validateData yakalar ve 400 ile eksik alanları listeler",
+        "Boş bir film 201 ile kaydedilir",
+        "Sunucu kapanır, nodemon olmadan yeniden başlamaz",
+        "bodyParser reject eder, <code>server.js</code>’deki catch 500 döner"
+      ],
+      "e": "<code>JSON.parse</code> hata fırlatır, bodyParser’daki <code>reject(error)</code> ile <code>await</code> satırına taşınır. <code>server.js</code>’deki try/catch bunu yakalar ve <code>500 “Sunucuda bir hata oluştu”</code> döner. Daha doğrusu 400 olurdu, ama bu projede böyle.",
+      "a": 3
+    }
+  ];
+
+  QUESTIONS.forEach((q, i) => (q.id = i));
+
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
+  const state = { filter: "all", list: [], idx: 0, answers: {}, order: {}, showResult: false };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  function newOrders(list) {
+    list.forEach((q) => (state.order[q.id] = [0, 1, 2, 3]));
+  }
+
+  function setList(list) {
+    state.list = list;
+    const firstOpen = list.findIndex((q) => state.answers[q.id] === undefined);
+    state.idx = firstOpen === -1 ? 0 : firstOpen;
+    state.showResult = list.length > 0 && firstOpen === -1;
+    render();
+  }
+
+  function selectFilter(key) {
+    state.filter = key;
+    setList(key === "all" ? QUESTIONS : QUESTIONS.filter((q) => q.s === key));
+  }
+
+  function renderChips() {
+    const items = [["all", "Tümü", QUESTIONS.length]].concat(
+      Object.entries(SECTIONS).map(([k, v]) => [k, v, QUESTIONS.filter((q) => q.s === k).length]),
+    );
+    $("chips").innerHTML = items
+      .map(([k, label, n]) => `<button class="chip" type="button" data-k="${k}" aria-pressed="${state.filter === k}">${label}<span>${n}</span></button>`)
+      .join("");
+  }
+
+  function correctCount(list) {
+    return list.filter((q) => state.answers[q.id] === q.a).length;
+  }
+
+  function renderProgress() {
+    const answered = state.list.filter((q) => state.answers[q.id] !== undefined).length;
+    const total = state.list.length;
+    $("pos").textContent = state.showResult ? `${total} sorunun hepsi cevaplandı` : `Soru ${state.idx + 1} / ${total}`;
+    $("tally").textContent = `${correctCount(state.list)} doğru · ${answered - correctCount(state.list)} yanlış`;
+    $("bar").style.width = total ? `${(answered / total) * 100}%` : "0";
+  }
+
+  function renderQuestion() {
+    const q = state.list[state.idx];
+    const chosen = state.answers[q.id];
+    const answered = chosen !== undefined;
+    const order = state.order[q.id];
+    const letters = ["A", "B", "C", "D"];
+    const last = state.idx === state.list.length - 1;
+
+    const opts = order
+      .map((oi, pos) => {
+        let cls = "opt";
+        if (answered) {
+          if (oi === q.a) cls += " correct";
+          else if (oi === chosen) cls += " wrong";
+          else cls += " dim";
+        }
+        return `<button class="${cls}" type="button" data-oi="${oi}" ${answered ? "disabled" : ""}><span class="key">${letters[pos]}</span><span class="txt">${q.o[oi]}</span></button>`;
+      })
+      .join("");
+
+    let explain = "";
+    if (answered) {
+      const right = chosen === q.a;
+      explain = `<div class="explain ${right ? "is-right" : "is-wrong"}"><strong>${right ? "Doğru" : "Yanlış"}</strong><p>${q.e}</p></div>`;
+    }
+
+    $("view").innerHTML = `
+      <article class="card">
+        <div class="meta"><span class="sec">${SECTIONS[q.s]}</span><span class="ref">${q.ref}</span></div>
+        <h2 class="question">${q.q}</h2>
+        ${q.code ? `<pre><code>${esc(q.code)}</code></pre>` : ""}
+        <div class="options">${opts}</div>
+        ${explain}
+        <div class="nav">
+          <button class="btn" type="button" id="prev" ${state.idx === 0 ? "disabled" : ""}>Önceki</button>
+          <button class="btn primary" type="button" id="next" ${answered ? "" : "disabled"}>${last ? "Sonucu gör" : "Sonraki"}</button>
+        </div>
+        <p class="hint">Klavye: <kbd>A</kbd>–<kbd>D</kbd> ya da <kbd>1</kbd>–<kbd>4</kbd> ile seç, <kbd>Enter</kbd> ile ilerle.</p>
+      </article>`;
+  }
+
+  function renderResult() {
+    const list = state.list;
+    const right = correctCount(list);
+    const wrong = list.filter((q) => state.answers[q.id] !== q.a);
+    const keys = Object.keys(SECTIONS).filter((k) => list.some((q) => q.s === k));
+
+    const rows = keys
+      .map((k) => {
+        const qs = list.filter((q) => q.s === k);
+        const c = correctCount(qs);
+        const pct = Math.round((c / qs.length) * 100);
+        return `<div class="srow ${pct < 70 ? "low" : ""}"><span class="name">${SECTIONS[k]}</span><div class="bar"><i style="width:${pct}%"></i></div><span class="val">${c}/${qs.length}</span></div>`;
+      })
+      .join("");
+
+    const review = wrong.length
+      ? `<h2>Tekrar bakılacak sorular</h2><ul class="review">${wrong
+          .map((q) => `<li><span class="q">${q.q}</span><span class="a">Doğru cevap: ${q.o[q.a]}</span><span class="e">${q.e}</span><span class="r">${q.ref}</span></li>`)
+          .join("")}</ul>`
+      : `<p class="done-msg">Hepsi doğru. Bu bölümdeki bütün konular oturmuş görünüyor.</p>`;
+
+    $("view").innerHTML = `
+      <article class="card">
+        <div class="score"><b>${right} / ${list.length}</b><span>doğru · %${Math.round((right / list.length) * 100)}</span></div>
+        ${keys.length > 1 ? `<div class="sections">${rows}</div>` : ""}
+        <div class="nav">
+          <button class="btn" type="button" id="restart">Baştan başla</button>
+          ${wrong.length ? `<button class="btn primary" type="button" id="retry">Yanlışları tekrar çöz (${wrong.length})</button>` : ""}
+        </div>
+      </article>
+      <article class="card">${review}</article>`;
+  }
+
+  function render() {
+    renderChips();
+    renderProgress();
+    if (state.showResult) renderResult();
+    else renderQuestion();
+  }
+
+  function answer(oi) {
+    const q = state.list[state.idx];
+    if (state.answers[q.id] !== undefined) return;
+    state.answers[q.id] = oi;
+    render();
+    const next = $("next");
+    if (next) next.focus();
+  }
+
+  function goNext() {
+    const q = state.list[state.idx];
+    if (state.answers[q.id] === undefined) return;
+    if (state.idx === state.list.length - 1) state.showResult = true;
+    else state.idx++;
+    render();
+  }
+
+  document.addEventListener("click", (e) => {
+    const chip = e.target.closest(".chip");
+    if (chip) return selectFilter(chip.dataset.k);
+    const opt = e.target.closest(".opt");
+    if (opt && !opt.disabled) return answer(Number(opt.dataset.oi));
+    const id = e.target.closest("button")?.id;
+    if (id === "next") goNext();
+    if (id === "prev" && state.idx > 0) { state.idx--; render(); }
+    if (id === "restart") {
+      state.list.forEach((q) => delete state.answers[q.id]);
+      newOrders(state.list);
+      setList(state.list);
+    }
+    if (id === "retry") {
+      const wrong = state.list.filter((q) => state.answers[q.id] !== q.a);
+      wrong.forEach((q) => delete state.answers[q.id]);
+      newOrders(wrong);
+      setList(wrong);
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (state.showResult || e.metaKey || e.ctrlKey || e.altKey) return;
+    const map = { a: 0, b: 1, c: 2, d: 3, "1": 0, "2": 1, "3": 2, "4": 3 };
+    const pos = map[e.key.toLowerCase()];
+    const q = state.list[state.idx];
+    if (pos !== undefined && state.answers[q.id] === undefined) {
+      answer(state.order[q.id][pos]);
+    } else if (e.key === "Enter" && state.answers[q.id] !== undefined && !e.target.closest("button")) {
+      goNext();
+    }
+  });
+
+  newOrders(QUESTIONS);
+  selectFilter("all");
+</script>
+
+</body></html>
