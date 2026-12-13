@@ -1,0 +1,26 @@
+{
+  "name": "6-express",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "http": "node 01-http-vs-express/app-http.js",
+    "express": "node 01-http-vs-express/app-express.js",
+    "routing": "nodemon 02-routing/index.js",
+    "req-res": "nodemon 03-req-res/index.js",
+    "middleware": "nodemon 04-middleware/index.js",
+    "router": "nodemon 05-router-yapisi/server.js",
+    "hata": "nodemon 06-hata-yonetimi/index.js",
+    "statik": "nodemon 07-statik/index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
